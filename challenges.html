@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - dashboard</title>
+    {% include "inc/links.html" %}
+</head>
+
+<body>
+    {% include "inc/header.html" %}
+
+    <div class="container-fluid" id="main-content">
+        <div class="row">
+            <div class="col-lg-10 ms-auto p-4 overflow-hidden">
+                <h3 class="mb-4">CHALLENGES</h3>
+
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+
+
+                        <div class="text-end mb-4">
+                            <input type="text" oninput="search_user(this.value)"
+                                class="form-control shadow-none w-25 ms-auto" placeholder="Type to search...">
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover border text-center" style="min-width: 1300px;">
+                                <thead>
+                                    <tr class="bg-dark text-light">
+                                        <th scope="col">#</th>
+                                        <th scope="col">conversation_id</th>
+                                        <th scope="col">type</th>
+                                        <th scope="col">category</th>
+                                        <th scope="col">price</th>
+                                        <th scope="col">status</th>
+                                        <th scope="col">host</th>
+                                        <th scope="col">actions</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody id="users-data">
+                                    {% for doc in challenges %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ doc.conversation_id }}</td>
+                                        <td>{{ doc.type }}</td>
+                                        <td>{{ doc.category }}</td>
+                                        <td>{{ doc.price }}</td>
+                                        {% if doc.status == "paid"%}
+                                        <td class="text-success">{{ doc.status }}</td>
+                                        {% else %}
+                                        <td class="text-denger">{{ doc.status }}</td>
+                                        {% endif %}
+                                        <td>{{ doc.host }}</td>
+                                        <td>
+                                            <button type="button" class="btn btn-dark shadow-none btn-sm edit_btn"
+                                                data-bs-toggle="modal" data-bs-target="#status-s"
+                                                data-id="{{ doc._id }}">
+                                                <i class="bi bi-google-play"></i> assign
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+
+                    </div>
+                </div>
+
+
+
+
+
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="status-s" data-bs-backdrop="static" data-bs-keyboard="true" tabindex="-1"
+        aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <form id="status_form" method="post" action="/assign_challenge">
+
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Assign Host</h5>
+                    </div>
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+                            <!-- <label class="form-label fw-bold">Status</label>
+                            <input type="text" name="feature_name" id="feature_name_inp" class="form-control shadow-none"> -->
+                            <input type="hidden" name="user_id" id="modal_user_id">
+                            <label class="form-label fw-bold">Status</label>
+                            <select name="status" required>
+                                <option value="" disabled selected>Select HOST</option>
+                                {% for doc in host %}
+                                <option value="{{doc.email}}">{{doc.fname}}</option>
+                                {% endfor %}
+
+                            </select>
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="reset" class="btn text-secondary shadow-none"
+                            data-bs-dismiss="modal">CLOSE</button>
+                        <button type="submit" class="btn custom-bg text-white shadow-none">SAVE</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const editButtons = document.querySelectorAll(".edit_btn");
+            const userIdInput = document.getElementById("modal_user_id");
+
+            editButtons.forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const uid = this.getAttribute("data-id");
+                    userIdInput.value = uid;
+                });
+            });
+        });
+        function search_user(query) {
+            query = query.toLowerCase();
+
+            const rows = document.querySelectorAll("#users-data tr");
+
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? "" : "none";
+            });
+        }
+
+
+    </script>
+
+    {% include "inc/script.html" %}
+</body>
+
+</html>
